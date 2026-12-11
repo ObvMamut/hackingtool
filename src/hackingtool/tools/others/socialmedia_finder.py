@@ -20,7 +20,7 @@ class FacialFind(HackingTool):
         "git clone https://github.com/Greenwolf/social_mapper.git",
         "sudo apt install -y build-essential cmake libgtk-3-dev libboost-all-dev",
         "cd social_mapper/setup",
-        "sudo python3 -m pip install --no-cache-dir -r requirements.txt",
+        "python3 -m pip install --no-cache-dir -r requirements.txt",
         'echo "[!]Now You have To do some Manually\n'
         '[!] Install the Geckodriver for your operating system\n'
         '[!] Copy & Paste Link And Download File As System Configuration\n'
@@ -60,7 +60,7 @@ class Sherlock(HackingTool):
                   "\t >>python3 sherlock --help"
     INSTALL_COMMANDS = [
         "git clone https://github.com/sherlock-project/sherlock.git",
-        "cd sherlock;sudo python3 -m pip install -r requirements.txt"
+        "cd sherlock;python3 -m pip install -r requirements.txt"
     ]
     PROJECT_URL = "https://github.com/sherlock-project/sherlock"
 
@@ -79,7 +79,7 @@ class SocialScan(HackingTool):
     TITLE = "SocialScan | Username or Email"
     DESCRIPTION = "Check email address and username availability on online " \
                   "platforms with 100% accuracy"
-    INSTALL_COMMANDS = ["pip install --user socialscan"]
+    INSTALL_COMMANDS = ["pip install socialscan"]
     PROJECT_URL = "https://github.com/iojw/socialscan"
 
     def run(self):

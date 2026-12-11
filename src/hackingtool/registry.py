@@ -57,7 +57,8 @@ def _install_commands(install: dict) -> list[str]:
     if "pipx" in install:
         cmds.append(f"pipx install {install['pipx']}")
     if "pip" in install:
-        cmds.append(f"pip install --user {install['pip']}")
+        # No --user: installs run in the tool's own venv (see toolenv.py).
+        cmds.append(f"pip install {install['pip']}")
     if "go" in install:
         cmds.append(f"go install -v {install['go']}")
     return cmds

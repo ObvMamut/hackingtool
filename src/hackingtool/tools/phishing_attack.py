@@ -24,7 +24,7 @@ class Pyphisher(HackingTool):
     # Bug 9 fix: pip must reference the full path, not rely on a no-op "cd" call
     INSTALL_COMMANDS = [
         "git clone https://github.com/KasRoudra/PyPhisher",
-        "pip3 install --user -r PyPhisher/files/requirements.txt",
+        "pip3 install -r PyPhisher/files/requirements.txt",
     ]
     RUN_COMMANDS = ["cd PyPhisher && sudo python3 pyphisher.py"]
     # Bug 8 fix: PROJECT_URL was a git clone command, not a URL
@@ -53,7 +53,7 @@ class Setoolkit(HackingTool):
     )
     INSTALL_COMMANDS = [
         "git clone https://github.com/trustedsec/social-engineer-toolkit/",
-        "cd social-engineer-toolkit && pip install --user .",
+        "cd social-engineer-toolkit && pip install .",
     ]
     RUN_COMMANDS = ["sudo setoolkit"]
     PROJECT_URL = "https://github.com/trustedsec/social-engineer-toolkit"
@@ -65,7 +65,7 @@ class SocialFish(HackingTool):
     DESCRIPTION = "Automated Phishing Tool & Information Collector NOTE: username is 'root' and password is 'pass'"
     INSTALL_COMMANDS = [
         "git clone https://github.com/UndeadSec/SocialFish.git && sudo apt-get install python3 python3-pip python3-dev -y",
-        "cd SocialFish && sudo python3 -m pip install -r requirements.txt",
+        "cd SocialFish && python3 -m pip install -r requirements.txt",
     ]
     RUN_COMMANDS = ["cd SocialFish && sudo python3 SocialFish.py root pass"]
     PROJECT_URL = "https://github.com/UndeadSec/SocialFish"
@@ -81,7 +81,7 @@ class HiddenEye(HackingTool):
     INSTALL_COMMANDS = [
         # Vuln 2 fix: chmod 777 → chmod 755
         "git clone https://github.com/Morsmalleo/HiddenEye.git && chmod -R 755 HiddenEye",
-        "cd HiddenEye && sudo pip3 install -r requirements.txt && pip3 install pyngrok",
+        "cd HiddenEye && pip3 install -r requirements.txt && pip3 install pyngrok",
     ]
     RUN_COMMANDS = ["cd HiddenEye && sudo python3 HiddenEye.py"]
     PROJECT_URL = "https://github.com/Morsmalleo/HiddenEye"
@@ -193,7 +193,7 @@ class QRLJacking(HackingTool):
         "GECKO_VER=$(curl -s https://api.github.com/repos/mozilla/geckodriver/releases/latest | grep tag_name | cut -d '\"' -f4) && "
         "wget -q https://github.com/mozilla/geckodriver/releases/download/$GECKO_VER/geckodriver-$GECKO_VER-linux64.tar.gz -O /tmp/geckodriver.tar.gz && "
         "tar -xzf /tmp/geckodriver.tar.gz -C /tmp && sudo mv /tmp/geckodriver /usr/local/bin/",
-        "cd QRLJacking && pip3 install --user -r QRLJacker/requirements.txt",
+        "cd QRLJacking && pip3 install -r QRLJacker/requirements.txt",
     ]
     RUN_COMMANDS = ["cd QRLJacking/QRLJacker && python3 QrlJacker.py"]
     PROJECT_URL = "https://github.com/OWASP/QRLJacking"
@@ -237,7 +237,7 @@ class Dnstwist(HackingTool):
     # They are now the correct uppercase names the base class reads.
     TITLE = "dnstwist"
     DESCRIPTION = "Domain name permutation engine for detecting typosquatting, phishing and brand impersonation"
-    INSTALL_COMMANDS = ["pip3 install --user dnstwist"]
+    INSTALL_COMMANDS = ["pip3 install dnstwist"]
     RUN_COMMANDS = ["dnstwist --help"]
     PROJECT_URL = "https://github.com/elceef/dnstwist"
 

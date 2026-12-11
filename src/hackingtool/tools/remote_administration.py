@@ -16,7 +16,7 @@ class Pyshell(HackingTool):
                   "files,\n Execute OS Command and more.."
     INSTALL_COMMANDS = [
         "git clone https://github.com/knassar702/Pyshell.git;"
-        "pip install --user pyscreenshot python-nmap requests"
+        "pip install pyscreenshot python-nmap requests"
     ]
     RUN_COMMANDS = ["cd Pyshell;./Pyshell"]
     PROJECT_URL = "https://github.com/knassar702/pyshell"

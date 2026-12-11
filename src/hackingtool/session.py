@@ -80,18 +80,24 @@ def _unique_label(label: str) -> str:
 
 
 def run(label: str, cwd: str, command: str | None = None,
-        banner: str | None = None) -> str:
+        banner: str | None = None, env: dict[str, str] | None = None) -> str:
     """Open a labeled window running a live shell cd'd into ``cwd``.
+
+    ``env`` (the tool's sandbox variables, see toolenv.overrides) is set on the
+    new window via ``-e``, since the tmux server does not inherit ours.
 
     Creates the detached session on first use, else adds a window. Optionally
     types a one-line ``banner`` (as a ``# comment``) then ``command`` into the
     pane's shell. Returns the resolved (deduplicated) window label.
     """
     label = _unique_label(label)
+    env_flags = [arg for k, v in (env or {}).items() for arg in ("-e", f"{k}={v}")]
     if _has_session():
-        res = _run(["new-window", "-t", SESSION, "-n", label, "-c", cwd], capture=True)
+        res = _run(["new-window", "-t", SESSION, "-n", label, "-c", cwd, *env_flags],
+                   capture=True)
     else:
-        res = _run(["new-session", "-d", "-s", SESSION, "-n", label, "-c", cwd], capture=True)
+        res = _run(["new-session", "-d", "-s", SESSION, "-n", label, "-c", cwd, *env_flags],
+                   capture=True)
     if res.returncode != 0:
         raise SessionError((res.stderr or "").strip() or "tmux could not create the window")
     target = f"{SESSION}:{label}"

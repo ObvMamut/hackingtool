@@ -80,6 +80,22 @@ def test_run_adds_window_when_present(rec, monkeypatch):
     assert not any(c[:1] == ["send-keys"] and c[-2] == "nuclei" for c in rec.calls)
 
 
+def test_run_passes_env_to_the_new_window(rec, monkeypatch):
+    monkeypatch.setattr(session, "_has_session", lambda: True)
+    monkeypatch.setattr(session, "windows", lambda: [])
+    session.run("ghauri", "/tools", env={"PATH": "/envs/ghauri/bin:/usr/bin", "GOBIN": "/b"})
+    assert ["new-window", "-t", "hackingtool", "-n", "ghauri", "-c", "/tools",
+            "-e", "PATH=/envs/ghauri/bin:/usr/bin", "-e", "GOBIN=/b"] in rec.calls
+
+
+def test_run_passes_env_to_a_new_session(rec, monkeypatch):
+    monkeypatch.setattr(session, "_has_session", lambda: False)
+    monkeypatch.setattr(session, "windows", lambda: [])
+    session.run("ghauri", "/tools", env={"GOBIN": "/b"})
+    assert ["new-session", "-d", "-s", "hackingtool", "-n", "ghauri", "-c", "/tools",
+            "-e", "GOBIN=/b"] in rec.calls
+
+
 def test_run_dedups_label(rec, monkeypatch):
     monkeypatch.setattr(session, "_has_session", lambda: True)
     monkeypatch.setattr(session, "windows", lambda: [(0, "nmap")])

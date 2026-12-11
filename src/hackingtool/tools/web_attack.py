@@ -42,9 +42,9 @@ class SubDomainFinder(HackingTool):
         "[2] python3 sublist3r.py -d example.com -p 80,443"
     )
     INSTALL_COMMANDS = [
-        "sudo pip3 install requests argparse dnspython",
+        "pip3 install requests argparse dnspython",
         "git clone https://github.com/aboul3la/Sublist3r.git",
-        "cd Sublist3r && sudo pip3 install -r requirements.txt"
+        "cd Sublist3r && pip3 install -r requirements.txt"
     ]
     RUN_COMMANDS = ["cd Sublist3r && python3 sublist3r.py -h"]
     PROJECT_URL = "https://github.com/aboul3la/Sublist3r"
@@ -86,7 +86,7 @@ class SubDomainTakeOver(HackingTool):
     )
     INSTALL_COMMANDS = [
         "git clone https://github.com/edoardottt/takeover.git",
-        "cd takeover && pip install --user ."
+        "cd takeover && pip install ."
     ]
     PROJECT_URL = "https://github.com/edoardottt/takeover"
 
@@ -180,7 +180,7 @@ class Wafw00f(HackingTool):
     )
     INSTALL_COMMANDS = [
         "git clone https://github.com/EnableSecurity/wafw00f.git",
-        "cd wafw00f && pip install --user .",
+        "cd wafw00f && pip install .",
     ]
     RUN_COMMANDS = ["wafw00f --help"]
     PROJECT_URL = "https://github.com/EnableSecurity/wafw00f"
@@ -212,7 +212,7 @@ class Gobuster(HackingTool):
 class Dirsearch(HackingTool):
     TITLE = "Dirsearch (Web Path Discovery)"
     DESCRIPTION = "Web path brute-forcing tool for discovering directories and files on web servers."
-    INSTALL_COMMANDS = ["pip install --user dirsearch"]
+    INSTALL_COMMANDS = ["pip install dirsearch"]
     RUN_COMMANDS = ["dirsearch --help"]
     PROJECT_URL = "https://github.com/maurosoria/dirsearch"
 
@@ -237,7 +237,7 @@ class TestSSL(HackingTool):
 class Arjun(HackingTool):
     TITLE = "Arjun (HTTP Parameter Discovery)"
     DESCRIPTION = "HTTP parameter discovery suite that finds hidden GET/POST parameters."
-    INSTALL_COMMANDS = ["pip install --user arjun"]
+    INSTALL_COMMANDS = ["pip install arjun"]
     RUN_COMMANDS = ["arjun --help"]
     PROJECT_URL = "https://github.com/s0md3v/Arjun"
 
@@ -259,7 +259,7 @@ class Caido(HackingTool):
 class Mitmproxy(HackingTool):
     TITLE = "mitmproxy (Intercepting Proxy)"
     DESCRIPTION = "Interactive TLS-capable intercepting HTTP proxy for pentesters and developers."
-    INSTALL_COMMANDS = ["pip install --user mitmproxy"]
+    INSTALL_COMMANDS = ["pip install mitmproxy"]
     RUN_COMMANDS = ["mitmproxy --version"]
     PROJECT_URL = "https://github.com/mitmproxy/mitmproxy"
 

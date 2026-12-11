@@ -137,8 +137,9 @@ def test_run_background_when_enabled(monkeypatch):
     rec = {}
     monkeypatch.setattr(session, "enabled", lambda: True)
 
-    def fake_run(label, cwd, command=None, banner=None):
+    def fake_run(label, cwd, command=None, banner=None, env=None):
         rec["args"] = (label, cwd, command)
+        rec["env"] = env
         return label
 
     monkeypatch.setattr(session, "run", fake_run)
@@ -147,6 +148,10 @@ def test_run_background_when_enabled(monkeypatch):
     sig = prompt.dispatch("/run nmap -sV h &", prompt.PromptCtx("home"))
     assert sig is prompt.CONTINUE
     assert rec["args"] == ("nmap", "/tools/nmap", "nmap -sV h")
+    # the pane gets the tool's sandbox env (its venv / shared bin on PATH)
+    from hackingtool import toolenv
+    assert rec["env"]["GOBIN"] == str(toolenv.bin_dir())
+    assert rec["env"]["PATH"].startswith(str(toolenv.bin_dir()))
 
 
 def test_run_bare_tool_background_no_command(monkeypatch):
@@ -154,7 +159,7 @@ def test_run_bare_tool_background_no_command(monkeypatch):
     rec = {}
     monkeypatch.setattr(session, "enabled", lambda: True)
     monkeypatch.setattr(session, "run",
-                        lambda label, cwd, command=None, banner=None:
+                        lambda label, cwd, command=None, banner=None, env=None:
                         rec.setdefault("cmd", command) or label)
     monkeypatch.setattr(prompt, "_catalog", lambda: ({"Nmap": _FakeTool()}, {}))
     monkeypatch.setattr(repl, "_resolve", lambda name, tbt: _FakeTool())

@@ -74,7 +74,7 @@ class Stitch(HackingTool):
     )
     INSTALL_COMMANDS = [
         "git clone https://github.com/nathanlopez/Stitch.git",
-        "cd Stitch && pip install --user -r lnx_requirements.txt",
+        "cd Stitch && pip install -r lnx_requirements.txt",
     ]
     RUN_COMMANDS = ["cd Stitch && sudo python3 main.py"]
     PROJECT_URL = "https://nathanlopez.github.io/Stitch"

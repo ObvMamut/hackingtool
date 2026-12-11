@@ -17,7 +17,7 @@ class MobSF(HackingTool):
 class Frida(HackingTool):
     TITLE = "Frida (Dynamic Instrumentation)"
     DESCRIPTION = "Dynamic instrumentation toolkit for runtime hooking on Android, iOS, Windows, macOS, Linux."
-    INSTALL_COMMANDS = ["pip install --user frida-tools"]
+    INSTALL_COMMANDS = ["pip install frida-tools"]
     RUN_COMMANDS = ["frida --help"]
     PROJECT_URL = "https://github.com/frida/frida"
     SUPPORTED_OS = ["linux", "macos"]
@@ -26,7 +26,7 @@ class Frida(HackingTool):
 class Objection(HackingTool):
     TITLE = "Objection (Mobile Runtime Exploration)"
     DESCRIPTION = "Runtime mobile exploration toolkit powered by Frida — no jailbreak/root required."
-    INSTALL_COMMANDS = ["pip install --user objection"]
+    INSTALL_COMMANDS = ["pip install objection"]
     RUN_COMMANDS = ["objection --help"]
     PROJECT_URL = "https://github.com/sensepost/objection"
     SUPPORTED_OS = ["linux", "macos"]

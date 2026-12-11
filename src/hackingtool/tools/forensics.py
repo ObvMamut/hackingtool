@@ -99,7 +99,7 @@ class Volatility3(HackingTool):
     )
     INSTALL_COMMANDS = [
         "git clone https://github.com/volatilityfoundation/volatility3.git",
-        "cd volatility3 && pip install --user -r requirements.txt",
+        "cd volatility3 && pip install -r requirements.txt",
     ]
     PROJECT_URL = "https://github.com/volatilityfoundation/volatility3"
 
@@ -121,7 +121,7 @@ class Binwalk(HackingTool):
         "Analyze, reverse engineer, and extract firmware images.\n"
         "Usage: binwalk -e firmware.bin"
     )
-    INSTALL_COMMANDS = ["pip install --user binwalk"]
+    INSTALL_COMMANDS = ["pip install binwalk"]
     RUN_COMMANDS = ["binwalk --help"]
     PROJECT_URL = "https://github.com/ReFirmLabs/binwalk"
 

@@ -86,7 +86,8 @@ def test_known_entries_round_trip(all_catalog_tools):
 
 def test_install_command_derivation():
     assert registry._install_commands({"apt": "nmap"}) == ["sudo apt-get install -y nmap"]
-    assert registry._install_commands({"pip": "spiderfoot"}) == ["pip install --user spiderfoot"]
+    # no --user: installs run inside the tool's own venv, where pip rejects it
+    assert registry._install_commands({"pip": "spiderfoot"}) == ["pip install spiderfoot"]
     assert registry._install_commands({"go": "x/y@latest"}) == ["go install -v x/y@latest"]
     assert registry._install_commands({"git": "https://h/r.git"}) == ["git clone https://h/r.git"]
     # verbatim escape hatch wins

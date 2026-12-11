@@ -56,11 +56,13 @@ class ToolScreen(HTScreen):
         answer = await self.app.push_screen_wait(PermissionModal(f"{action} {self._row.title}?"))
         if answer == "no":
             return
+        from hackingtool import toolenv
         fn = getattr(self._row.obj, action)
         with self.app.suspend():  # drop to raw terminal so the tool gets a TTY
             try:
                 print(working.line(f"running {self._row.title}"))
-                fn()
+                with toolenv.activated(self._row.obj):  # tool's venv + shared bin on PATH
+                    fn()
             except SystemExit:
                 pass  # a tool quitting itself must not quit the TUI
             except BaseException:

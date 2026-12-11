@@ -30,7 +30,7 @@ class Crivo(HackingTool):
     INSTALL_COMMANDS = [
         "git clone https://github.com/GMDSantana/crivo.git",
         # Bug 18 verify: this is correct — cd and pip in same string works
-        "cd crivo && pip install --user -r requirements.txt",
+        "cd crivo && pip install -r requirements.txt",
     ]
     PROJECT_URL = "https://github.com/GMDSantana/crivo"
 

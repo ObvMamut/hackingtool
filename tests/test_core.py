@@ -16,7 +16,7 @@ def _tool(cmds):
 def test_install_stops_on_failure_and_is_honest(monkeypatch):
     run = []
     codes = {"a": 0, "b": 1, "c": 0}
-    monkeypatch.setattr(core, "_run_shell", lambda c: run.append(c) or codes[c])
+    monkeypatch.setattr(core, "_run_shell", lambda c, cwd=None: run.append(c) or codes[c])
     t = _tool(["a", "b", "c"])
     after = []
     monkeypatch.setattr(t, "after_install", lambda: after.append(1))
@@ -27,7 +27,7 @@ def test_install_stops_on_failure_and_is_honest(monkeypatch):
 
 def test_install_success_calls_after(monkeypatch):
     run = []
-    monkeypatch.setattr(core, "_run_shell", lambda c: run.append(c) or 0)
+    monkeypatch.setattr(core, "_run_shell", lambda c, cwd=None: run.append(c) or 0)
     t = _tool(["a", "b"])
     after = []
     monkeypatch.setattr(t, "after_install", lambda: after.append(1))
@@ -38,7 +38,7 @@ def test_install_success_calls_after(monkeypatch):
 
 def test_reuse_first_skips_install(monkeypatch):
     ran = []
-    monkeypatch.setattr(core, "_run_shell", lambda c: ran.append(c) or 0)
+    monkeypatch.setattr(core, "_run_shell", lambda c, cwd=None: ran.append(c) or 0)
     t = _tool(["git clone https://x/y.git"])
     monkeypatch.setattr(t, "_already_present", lambda: True)
     t.install()
@@ -49,7 +49,7 @@ def test_already_present_uses_which_not_interpreter(monkeypatch):
     # A python3-launched tool must NOT read as present just because python3 is on PATH.
     t = _tool(["git clone https://x/notcloned.git"])
     t.RUN_COMMANDS = ["python3 main.py"]
-    monkeypatch.setattr(core.shutil, "which", lambda b: "/usr/bin/python3")
+    monkeypatch.setattr("shutil.which", lambda b, path=None: "/usr/bin/python3")
     assert t._already_present() is False
     # But an explicit system binary is trusted.
     t.SYSTEM_PKGS = {"which": "nmap"}
@@ -82,7 +82,7 @@ def _url_tool(sha, cmds=None):
 
 def test_url_install_refuses_when_unpinned(monkeypatch):
     ran = []
-    monkeypatch.setattr(core, "_run_shell", lambda c: ran.append(c) or 0)
+    monkeypatch.setattr(core, "_run_shell", lambda c, cwd=None: ran.append(c) or 0)
     monkeypatch.setattr("urllib.request.urlopen", lambda u: _FakeResp(b"data"))
     _url_tool("").install()
     assert ran == []             # no sha256 → nothing runs
@@ -90,7 +90,7 @@ def test_url_install_refuses_when_unpinned(monkeypatch):
 
 def test_url_install_refuses_on_mismatch(monkeypatch):
     ran = []
-    monkeypatch.setattr(core, "_run_shell", lambda c: ran.append(c) or 0)
+    monkeypatch.setattr(core, "_run_shell", lambda c, cwd=None: ran.append(c) or 0)
     monkeypatch.setattr("urllib.request.urlopen", lambda u: _FakeResp(b"data"))
     _url_tool("deadbeef" * 8).install()   # 64-hex but wrong
     assert ran == []             # checksum mismatch → nothing runs
@@ -101,7 +101,7 @@ def test_url_install_runs_on_match_with_substitution(monkeypatch):
     data = b"payload"
     good = hashlib.sha256(data).hexdigest()
     ran = []
-    monkeypatch.setattr(core, "_run_shell", lambda c: ran.append(c) or 0)
+    monkeypatch.setattr(core, "_run_shell", lambda c, cwd=None: ran.append(c) or 0)
     monkeypatch.setattr("urllib.request.urlopen", lambda u: _FakeResp(data))
     _url_tool(good, ["chmod +x {file}", "mv {file} /dest"]).install()
     assert len(ran) == 2

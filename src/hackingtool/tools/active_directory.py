@@ -6,7 +6,7 @@ class BloodHound(HackingTool):
     TITLE = "BloodHound (AD Attack Paths)"
     DESCRIPTION = "Uses graph theory to reveal hidden attack paths in Active Directory/Azure environments."
     INSTALL_COMMANDS = [
-        "pip install --user bloodhound",
+        "pip install bloodhound",
         "sudo apt-get install -y neo4j",
     ]
     RUN_COMMANDS = ["bloodhound-python --help"]
@@ -17,7 +17,7 @@ class BloodHound(HackingTool):
 class NetExec(HackingTool):
     TITLE = "NetExec — nxc (Network Pentesting)"
     DESCRIPTION = "Swiss army knife for pentesting Windows/AD networks. Successor to CrackMapExec."
-    INSTALL_COMMANDS = ["pip install --user netexec"]
+    INSTALL_COMMANDS = ["pip install netexec"]
     RUN_COMMANDS = ["nxc --help"]
     PROJECT_URL = "https://github.com/Pennyw0rth/NetExec"
     SUPPORTED_OS = ["linux", "macos"]
@@ -26,7 +26,7 @@ class NetExec(HackingTool):
 class Impacket(HackingTool):
     TITLE = "Impacket (Network Protocol Tools)"
     DESCRIPTION = "Python classes for working with SMB, MSRPC, Kerberos, LDAP, and more."
-    INSTALL_COMMANDS = ["pip install --user impacket"]
+    INSTALL_COMMANDS = ["pip install impacket"]
     RUN_COMMANDS = ["impacket-smbclient --help"]
     PROJECT_URL = "https://github.com/fortra/impacket"
     SUPPORTED_OS = ["linux", "macos"]
@@ -44,7 +44,7 @@ class Responder(HackingTool):
 class Certipy(HackingTool):
     TITLE = "Certipy (AD Certificate Abuse)"
     DESCRIPTION = "Active Directory Certificate Services enumeration and abuse tool."
-    INSTALL_COMMANDS = ["pip install --user certipy-ad"]
+    INSTALL_COMMANDS = ["pip install certipy-ad"]
     RUN_COMMANDS = ["certipy --help"]
     PROJECT_URL = "https://github.com/ly4k/Certipy"
     SUPPORTED_OS = ["linux", "macos"]

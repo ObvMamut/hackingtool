@@ -10,10 +10,14 @@ from hackingtool.tui.widgets.permission import PermissionModal
 
 
 class _Fake:
+    TITLE = "Sublist3r"
     ran = False
+    gobin = None
 
     def run(self):
+        import os
         self.ran = True
+        self.gobin = os.environ.get("GOBIN")     # what the tool's commands would see
 
 
 def _row():
@@ -72,6 +76,9 @@ def test_permission_gate_runs_fn():
                 if row.obj.ran:
                     break
             assert row.obj.ran
+            # the action ran inside the tool's sandbox env
+            from hackingtool import toolenv
+            assert row.obj.gobin == str(toolenv.bin_dir())
 
     asyncio.run(run())
 

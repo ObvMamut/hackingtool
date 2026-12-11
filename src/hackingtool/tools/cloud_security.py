@@ -5,7 +5,7 @@ from hackingtool.core import HackingToolsCollection
 class Prowler(HackingTool):
     TITLE = "Prowler (Cloud Security Scanner)"
     DESCRIPTION = "Open-source security tool for AWS, Azure, GCP, and Kubernetes assessments."
-    INSTALL_COMMANDS = ["pip install --user prowler"]
+    INSTALL_COMMANDS = ["pip install prowler"]
     RUN_COMMANDS = ["prowler --help"]
     PROJECT_URL = "https://github.com/prowler-cloud/prowler"
     SUPPORTED_OS = ["linux", "macos"]
@@ -14,7 +14,7 @@ class Prowler(HackingTool):
 class ScoutSuite(HackingTool):
     TITLE = "ScoutSuite (Multi-Cloud Auditing)"
     DESCRIPTION = "Multi-cloud security auditing tool for AWS, Azure, GCP, Alibaba, and Oracle."
-    INSTALL_COMMANDS = ["pip install --user scoutsuite"]
+    INSTALL_COMMANDS = ["pip install scoutsuite"]
     RUN_COMMANDS = ["scout --help"]
     PROJECT_URL = "https://github.com/nccgroup/ScoutSuite"
     SUPPORTED_OS = ["linux", "macos"]
@@ -23,7 +23,7 @@ class ScoutSuite(HackingTool):
 class Pacu(HackingTool):
     TITLE = "Pacu (AWS Exploitation Framework)"
     DESCRIPTION = "AWS exploitation framework for offensive security testing of AWS environments."
-    INSTALL_COMMANDS = ["pip install --user pacu"]
+    INSTALL_COMMANDS = ["pip install pacu"]
     RUN_COMMANDS = ["pacu --help"]
     PROJECT_URL = "https://github.com/RhinoSecurityLabs/pacu"
     SUPPORTED_OS = ["linux", "macos"]

@@ -97,7 +97,7 @@ class ReconSpider(HackingTool):
                   " different sources.\n"
     INSTALL_COMMANDS = [
         "git clone https://github.com/bhavsec/reconspider.git",
-        "sudo apt install -y python3 python3-pip && cd reconspider && pip install --user ."
+        "sudo apt install -y python3 python3-pip && cd reconspider && pip install ."
     ]
     RUN_COMMANDS = ["cd reconspider;python3 reconspider.py"]
     PROJECT_URL = "https://github.com/bhavsec/reconspider"
@@ -124,7 +124,7 @@ class Infoga(HackingTool):
                   "(ip, hostname, country,...) from different public source"
     INSTALL_COMMANDS = [
         "git clone https://github.com/m4ll0k/Infoga.git",
-        "cd Infoga && pip install --user ."
+        "cd Infoga && pip install ."
     ]
     RUN_COMMANDS = ["cd Infoga;python3 infoga.py"]
     PROJECT_URL = "https://github.com/m4ll0k/Infoga"
@@ -169,7 +169,7 @@ class SecretFinder(HackingTool):
                   "Usage: python SecretFinder.py -h"
     INSTALL_COMMANDS = [
         "git clone https://github.com/m4ll0k/SecretFinder.git secretfinder",
-        "cd secretfinder; sudo pip3 install -r requirements.txt"
+        "cd secretfinder; pip3 install -r requirements.txt"
     ]
     PROJECT_URL = "https://github.com/m4ll0k/SecretFinder"
 
@@ -197,7 +197,7 @@ class PortScannerRanger(HackingTool):
                   "all alive hosts within your range that you specify."
     INSTALL_COMMANDS = [
         "git clone https://github.com/floriankunushevci/rang3r.git;"
-        "pip install --user termcolor"]
+        "pip install termcolor"]
     PROJECT_URL = "https://github.com/floriankunushevci/rang3r"
 
     def run(self):
@@ -234,7 +234,7 @@ class TheHarvester(HackingTool):
     )
     INSTALL_COMMANDS = [
         "git clone https://github.com/laramies/theHarvester.git",
-        "cd theHarvester && pip install --user -r requirements/base.txt",
+        "cd theHarvester && pip install -r requirements/base.txt",
     ]
     RUN_COMMANDS = ["cd theHarvester && python3 theHarvester.py -h"]
     PROJECT_URL = "https://github.com/laramies/theHarvester"
@@ -288,7 +288,7 @@ class Holehe(HackingTool):
         "Check if an email address is registered on 120+ websites.\n"
         "Usage: holehe user@example.com"
     )
-    INSTALL_COMMANDS = ["pip install --user holehe"]
+    INSTALL_COMMANDS = ["pip install holehe"]
     RUN_COMMANDS = ["holehe --help"]
     PROJECT_URL = "https://github.com/megadose/holehe"
 
@@ -299,7 +299,7 @@ class Maigret(HackingTool):
         "Collect a dossier on a person by username across 3000+ sites.\n"
         "Usage: maigret <username>"
     )
-    INSTALL_COMMANDS = ["pip install --user maigret"]
+    INSTALL_COMMANDS = ["pip install maigret"]
     RUN_COMMANDS = ["maigret --help"]
     PROJECT_URL = "https://github.com/soxoj/maigret"
 
@@ -321,7 +321,7 @@ class Httpx(HackingTool):
 class SpiderFoot(HackingTool):
     TITLE = "SpiderFoot (OSINT Automation)"
     DESCRIPTION = "Automates OSINT collection for threat intelligence and attack surface mapping."
-    INSTALL_COMMANDS = ["pip install --user spiderfoot"]
+    INSTALL_COMMANDS = ["pip install spiderfoot"]
     RUN_COMMANDS = ["spiderfoot -h"]
     PROJECT_URL = "https://github.com/smicallef/spiderfoot"
 
@@ -340,7 +340,7 @@ class Subfinder(HackingTool):
 class TruffleHog(HackingTool):
     TITLE = "TruffleHog (Secret Scanner)"
     DESCRIPTION = "Find, verify, and analyze leaked credentials across git repos, S3 buckets, filesystems."
-    INSTALL_COMMANDS = ["pip install --user trufflehog"]
+    INSTALL_COMMANDS = ["pip install trufflehog"]
     RUN_COMMANDS = ["trufflehog --help"]
     PROJECT_URL = "https://github.com/trufflesecurity/trufflehog"
 

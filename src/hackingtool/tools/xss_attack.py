@@ -24,7 +24,7 @@ class XSSPayloadGenerator(HackingTool):
     DESCRIPTION = "XSS PAYLOAD GENERATOR - XSS SCANNER - XSS DORK FINDER"
     INSTALL_COMMANDS = [
         "git clone https://github.com/capture0x/XSS-LOADER.git",
-        "cd XSS-LOADER;sudo pip3 install -r requirements.txt"
+        "cd XSS-LOADER;pip3 install -r requirements.txt"
     ]
     RUN_COMMANDS = ["cd XSS-LOADER;sudo python3 payloader.py"]
     PROJECT_URL = "https://github.com/capture0x/XSS-LOADER.git"
@@ -66,7 +66,7 @@ class XSSFreak(HackingTool):
     DESCRIPTION = "An XSS scanner fully written in Python 3 from scratch."
     INSTALL_COMMANDS = [
         "git clone https://github.com/PR0PH3CY33/XSS-Freak.git",
-        "cd XSS-Freak;sudo pip3 install -r requirements.txt"
+        "cd XSS-Freak;pip3 install -r requirements.txt"
     ]
     RUN_COMMANDS = ["cd XSS-Freak;sudo python3 XSS-Freak.py"]
     PROJECT_URL = "https://github.com/PR0PH3CY33/XSS-Freak"

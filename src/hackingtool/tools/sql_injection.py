@@ -20,7 +20,7 @@ class NoSqlMap(HackingTool):
     INSTALL_COMMANDS = [
         "git clone https://github.com/codingo/NoSQLMap.git",
         # Bug 25 fix: was "python setup.py install" (Python 2) and "python NoSQLMap"
-        "cd NoSQLMap && pip install --user .",
+        "cd NoSQLMap && pip install .",
     ]
     # Bug 25 fix: "python" → "python3"
     RUN_COMMANDS = ["python3 -m nosqlmap"]
@@ -44,7 +44,7 @@ class Explo(HackingTool):
     DESCRIPTION = "Explo is a simple tool to describe web security issues in human and machine readable format. Usage: explo [--verbose|-v] testcase.yaml | explo [--verbose|-v] examples/*.yaml"
     INSTALL_COMMANDS = [
         "git clone https://github.com/dtag-dev-sec/explo.git",
-        "cd explo && pip install --user .",
+        "cd explo && pip install .",
     ]
     PROJECT_URL = "https://github.com/dtag-dev-sec/explo"
 
@@ -70,7 +70,7 @@ class Leviathan(HackingTool):
     TITLE = "Leviathan - Wide Range Mass Audit Toolkit"
     DESCRIPTION = "Leviathan is a mass audit toolkit with service discovery, brute force, SQL injection detection, and custom exploit capabilities. Requires API keys."
     INSTALL_COMMANDS = ["git clone https://github.com/leviathan-framework/leviathan.git",
-                        "cd leviathan;pip install --user -r requirements.txt"]
+                        "cd leviathan;pip install -r requirements.txt"]
     RUN_COMMANDS = ["cd leviathan;python leviathan.py"]
     PROJECT_URL = "https://github.com/leviathan-framework/leviathan"
 

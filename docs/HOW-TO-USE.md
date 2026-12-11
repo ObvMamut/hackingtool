@@ -50,6 +50,8 @@ and something you get back — no prior knowledge of the codebase needed.
    | `~/.hackingtool/config.json` | your settings (defaults on first run) |
    | `~/.hackingtool/.env` | commented secrets template, `chmod 600` — no active secret in it |
    | `~/.hackingtool/tools/` | where tools you install are cloned/built |
+   | `~/.hackingtool/envs/<tool>/` | that tool's own Python environment (created on install) |
+   | `~/.hackingtool/bin/` | shared binaries from `go install`, `cargo`, `pipx` |
    | `~/.hackingtool/history` | your `↑`/`↓` command history |
 
 4. You land on the banner + prompt. The header line tells you what you have:
@@ -110,6 +112,22 @@ Tab completes commands, tool names and tags. `↑`/`↓` walk your history.
 
 If a tool is already on your PATH from your distro (`apt`, `brew`, Kali's
 metapackages), hackingtool reuses that binary instead of re-cloning it.
+
+**Where installs go.** Every install, run and update runs from
+`~/.hackingtool/tools/`, whatever directory you started hackingtool in. A tool
+that needs pip gets its own virtual environment in `~/.hackingtool/envs/<tool>/`,
+so installs work on distros whose system Python refuses pip (Void, Debian 12+,
+Fedora, Arch, Kali) and one tool's requirements can't break another's.
+
+- To use Go, cargo and pipx tools from your normal shell, add
+  `~/.hackingtool/bin` to your `PATH`.
+- A pip-installed tool lives in its own environment: run it through hackingtool,
+  or directly as `~/.hackingtool/envs/<tool>/bin/<command>`.
+- Install steps written for `apt` are rewritten for your package manager
+  (`xbps-install`, `pacman`, `dnf`, …) using the same package names. Where your
+  distro names a package differently, that step fails and names the package.
+- A step that runs a whole script under `sudo` (`sudo bash install.sh`) leaves
+  this environment and uses the system Python.
 
 ---
 
@@ -378,7 +396,9 @@ overwritten by the AI draft.
 | `~/.hackingtool/.env` | API key + GitHub token, mode 600 |
 | `~/.hackingtool/found.yaml` | tools you kept from `/find` |
 | `~/.hackingtool/goals/<utc-timestamp>/` | `/goal` plan, run log, step output |
-| `~/.hackingtool/tools/` | installed tools |
+| `~/.hackingtool/tools/` | installed tools (git clones) |
+| `~/.hackingtool/envs/<tool>/` | per-tool Python environments |
+| `~/.hackingtool/bin/` | shared Go / cargo / pipx binaries |
 | `~/.hackingtool/hackingtool.log` | command/audit log |
 | `~/.hackingtool/history` | prompt history |
 

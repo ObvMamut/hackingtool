@@ -1,11 +1,13 @@
 import logging
 import os
-import shutil
+import re
+import shlex
 import subprocess
 import sys
 import webbrowser
 from collections.abc import Callable
 from functools import lru_cache
+from pathlib import Path
 from platform import system
 
 from rich import box
@@ -88,8 +90,12 @@ def _cmd_logger() -> logging.Logger:
     return logger
 
 
-def _run_shell(cmd: str) -> int:
+def _run_shell(cmd: str, cwd=None) -> int:
     """Run a catalog/tool shell one-liner and return its real exit code.
+
+    Runs in the tools dir (~/.hackingtool/tools) unless ``cwd`` is given, never in
+    whatever directory hackingtool was launched from — so ``git clone`` and
+    ``cd <repo> && …`` always resolve against the same place.
 
     Catalog commands are user-chosen shell strings (with &&, pipes, redirects),
     so they legitimately need a shell — unlike code we build from untrusted input.
@@ -98,8 +104,11 @@ def _run_shell(cmd: str) -> int:
     ponytail: shell=True is intentional — opt-in commands the user selected, not
     attacker input.
     """
+    if cwd is None:
+        from hackingtool import config
+        cwd = config.get_tools_dir()
     try:
-        rc = subprocess.run(cmd, shell=True).returncode
+        rc = subprocess.run(cmd, shell=True, cwd=cwd).returncode
     except KeyboardInterrupt:
         console.print("\n[warning]⚠ Interrupted.[/warning]")
         rc = 130
@@ -187,9 +196,10 @@ class HackingTool:
         # Resources (sites/services) are never "installed" — don't nag or count them.
         if self.KIND == "resource":
             return True
+        from hackingtool import toolenv
         # Reuse-first: if the catalog declares a system binary, trust PATH.
         which = (self.SYSTEM_PKGS or {}).get("which")
-        if which and shutil.which(which):
+        if which and toolenv.which(self, which):
             return True
         if self.RUN_COMMANDS:
             cmd = self.RUN_COMMANDS[0]
@@ -200,19 +210,30 @@ class HackingTool:
                 cmd = cmd[5:].strip()
             binary = cmd.split()[0] if cmd else ""
             if binary and binary not in (".", "echo", "cd"):
-                if shutil.which(binary):
+                if toolenv.which(self, binary):
                     return True
-        # Check if git clone target dir exists
-        if self.INSTALL_COMMANDS:
-            for ic in self.INSTALL_COMMANDS:
-                if "git clone" in ic:
-                    parts = ic.split()
-                    repo_url = [p for p in parts if p.startswith("http")]
-                    if repo_url:
-                        dirname = repo_url[0].rstrip("/").rsplit("/", 1)[-1].replace(".git", "")
-                        if os.path.isdir(dirname):
-                            return True
-        return False
+        return any(d.is_dir() for d in self._clone_dirs())
+
+    def _clone_dirs(self) -> list[Path]:
+        """Where each ``git clone`` install step lands: absolute paths under the
+        tools dir, honouring an explicit target (``git clone <url> <dir>``)."""
+        from hackingtool import config
+        tools_dir = config.get_tools_dir()
+        dirs = []
+        for ic in (self.INSTALL_COMMANDS or []):
+            if "git clone" not in ic:
+                continue
+            # Only the clone itself — not whatever is chained after it.
+            parts = re.split(r"&&|\|\||;", ic[ic.index("git clone"):])[0].split()
+            urls = [p for p in parts if p.startswith("http")]
+            if not urls:
+                continue
+            name = urls[0].rstrip("/").rsplit("/", 1)[-1].replace(".git", "")
+            after = parts[parts.index(urls[0]) + 1:]
+            if after:
+                name = after[0]
+            dirs.append(tools_dir / name)
+        return dirs
 
     def show_info(self):
         desc = f"[cyan]{self.DESCRIPTION}[/cyan]"
@@ -335,8 +356,10 @@ class HackingTool:
             elif choice == 98 and self.PROJECT_URL:
                 self.show_project_page()
             elif 1 <= choice <= len(self.OPTIONS):
+                from hackingtool import toolenv
                 try:
-                    self.OPTIONS[choice - 1][1]()
+                    with toolenv.activated(self):
+                        self.OPTIONS[choice - 1][1]()
                 except Exception:
                     console.print_exception(show_locals=True)
                 ask("[dim]Press Enter to continue[/dim]", default="")
@@ -347,17 +370,11 @@ class HackingTool:
         """Strict reuse-first signal for skipping install: trust an explicit
         system binary (system_pkgs.which) or an existing clone dir, but NOT the
         RUN_COMMANDS interpreter heuristic (which false-positives on python3/go)."""
+        from hackingtool import toolenv
         which = (self.SYSTEM_PKGS or {}).get("which")
-        if which and shutil.which(which):
+        if which and toolenv.which(self, which):
             return True
-        for ic in (self.INSTALL_COMMANDS or []):
-            if "git clone" in ic:
-                repo = [p for p in ic.split() if p.startswith("http")]
-                if repo:
-                    d = repo[0].rstrip("/").rsplit("/", 1)[-1].replace(".git", "")
-                    if os.path.isdir(d):
-                        return True
-        return False
+        return any(d.is_dir() for d in self._clone_dirs())
 
     def before_install(self): pass
 
@@ -423,13 +440,30 @@ class HackingTool:
         # Safe-fetch path (url + pinned sha256) takes priority over raw commands.
         if self.INSTALL_URL:
             return self._url_install()
+        from hackingtool import os_detect, toolenv
         self.before_install()
+        cmds = self.INSTALL_COMMANDS if isinstance(self.INSTALL_COMMANDS, (list, tuple)) else []
+        # pip refuses the system Python on most distros (PEP 668) — give the tool
+        # its own venv instead, and never fall back to the system pip.
+        if toolenv.needs_python(cmds) and not toolenv.ensure_venv(self):
+            console.print(
+                f"[error]✘ Could not create a Python environment in "
+                f"{toolenv.env_dir(self)} — install not started.[/error]"
+            )
+            return
         ok = True
-        if isinstance(self.INSTALL_COMMANDS, (list, tuple)):
-            for cmd in self.INSTALL_COMMANDS:
+        with toolenv.activated(self):      # after ensure_venv, so the new venv is on PATH
+            for original in cmds:
+                cmd = os_detect.translate_apt(original)
                 console.print(f"[warning]→ {cmd}[/warning]")
                 if _run_shell(cmd) != 0:
                     console.print(f"[error]✘ Command failed (exit ≠ 0): {cmd}[/error]")
+                    hint = os_detect.search_hint()
+                    if cmd != original and hint:
+                        console.print(
+                            "[dim]This step was written for apt, so the package names are "
+                            f"Debian's. Find this system's name with: {hint}[/dim]"
+                        )
                     ok = False
                     break  # stop the chain — later steps usually depend on this one
         if ok:
@@ -461,17 +495,15 @@ class HackingTool:
 
         updated = False
         failed = False
+        for clone in self._clone_dirs():
+            if clone.is_dir():
+                pull = f"git -C {shlex.quote(str(clone))} pull"
+                console.print(f"[cyan]→ {pull}[/cyan]")
+                failed |= _run_shell(pull) != 0
+                updated = True
         for ic in (self.INSTALL_COMMANDS or []):
             if "git clone" in ic:
-                # Extract repo dir name from clone command
-                parts = ic.split()
-                repo_urls = [p for p in parts if p.startswith("http")]
-                if repo_urls:
-                    dirname = repo_urls[0].rstrip("/").rsplit("/", 1)[-1].replace(".git", "")
-                    if os.path.isdir(dirname):
-                        console.print(f"[cyan]→ git -C {dirname} pull[/cyan]")
-                        failed |= _run_shell(f"git -C {dirname} pull") != 0
-                        updated = True
+                continue
             elif "pip install" in ic:
                 # Re-run pip install (--upgrade)
                 upgrade_cmd = ic.replace("pip install", "pip install --upgrade")
@@ -498,35 +530,27 @@ class HackingTool:
 
     def _get_tool_dir(self) -> str | None:
         """Find the tool's local directory — clone target, pip location, or binary path."""
+        from hackingtool import config, toolenv
+
         # 1. Check git clone target dir
-        for ic in (self.INSTALL_COMMANDS or []):
-            if "git clone" in ic:
-                parts = ic.split()
-                # If last arg is not a URL, it's a custom dir name
-                repo_urls = [p for p in parts if p.startswith("http")]
-                if repo_urls:
-                    dirname = repo_urls[0].rstrip("/").rsplit("/", 1)[-1].replace(".git", "")
-                    # Check custom target dir (arg after URL)
-                    url_idx = parts.index(repo_urls[0])
-                    if url_idx + 1 < len(parts):
-                        dirname = parts[url_idx + 1]
-                    if os.path.isdir(dirname):
-                        return os.path.abspath(dirname)
+        for clone in self._clone_dirs():
+            if clone.is_dir():
+                return str(clone)
 
         # 2. Check binary location via which
         if self.RUN_COMMANDS:
             cmd = self.RUN_COMMANDS[0]
             if "&&" in cmd:
-                # "cd foo && bar" → check "foo"
+                # "cd foo && bar" → check "foo" (relative to the tools dir)
                 cd_part = cmd.split("&&")[0].strip()
                 if cd_part.startswith("cd "):
-                    d = cd_part[3:].strip()
-                    if os.path.isdir(d):
-                        return os.path.abspath(d)
+                    d = config.get_tools_dir() / cd_part[3:].strip()
+                    if d.is_dir():
+                        return str(d)
             binary = cmd.split()[0] if cmd else ""
             if binary.startswith("sudo"):
                 binary = cmd.split()[1] if len(cmd.split()) > 1 else ""
-            path = shutil.which(binary) if binary else None
+            path = toolenv.which(self, binary) if binary else None
             if path:
                 return os.path.dirname(os.path.realpath(path))
 
@@ -711,7 +735,7 @@ class HackingToolsCollection:
                 for i, tool in enumerate(not_installed, start=1):
                     console.print(f"\n[bold cyan]({i}/{len(not_installed)})[/bold cyan] {tool.TITLE}")
                     try:
-                        tool.install()
+                        tool.install()      # activates the tool's own env itself
                     except Exception:
                         console.print(f"[error]✘ Failed: {tool.TITLE}[/error]")
                 ask("\n[dim]Press Enter to continue[/dim]", default="")

@@ -13,7 +13,7 @@ class WIFIPumpkin(HackingTool):
         "sudo apt install -y libssl-dev libffi-dev build-essential python3-pyqt5",
         "git clone https://github.com/P0cL4bs/wifipumpkin3.git",
         "chmod -R 755 wifipumpkin3",
-        "cd wifipumpkin3 && pip install --user .",
+        "cd wifipumpkin3 && pip install .",
     ]
     RUN_COMMANDS = ["sudo wifipumpkin3"]
     PROJECT_URL = "https://github.com/P0cL4bs/wifipumpkin3"
@@ -87,7 +87,7 @@ class Wifiphisher(HackingTool):
     )
     INSTALL_COMMANDS = [
         "git clone https://github.com/wifiphisher/wifiphisher.git",
-        "cd wifiphisher && pip install --user .",
+        "cd wifiphisher && pip install .",
     ]
     RUN_COMMANDS = ["cd wifiphisher && sudo wifiphisher"]
     PROJECT_URL = "https://github.com/wifiphisher/wifiphisher"
@@ -100,7 +100,7 @@ class Wifite(HackingTool):
     DESCRIPTION = "Wifite is an automated wireless attack tool."
     INSTALL_COMMANDS = [
         "git clone https://github.com/derv82/wifite2.git",
-        "cd wifite2 && pip install --user .",
+        "cd wifite2 && pip install .",
     ]
     RUN_COMMANDS = ["sudo wifite"]
     PROJECT_URL = "https://github.com/derv82/wifite2"
@@ -151,7 +151,7 @@ class Howmanypeople(HackingTool):
         # Bug 14 fix: missing comma caused "sudo apt-get install tshark;sudo python3..."
         # to be one implicitly concatenated string — only first command ran
         "sudo apt-get install -y tshark",
-        "sudo python3 -m pip install howmanypeoplearearound",
+        "python3 -m pip install howmanypeoplearearound",
     ]
     RUN_COMMANDS = ["howmanypeoplearearound"]
     SUPPORTED_OS = ["linux"]

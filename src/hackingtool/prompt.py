@@ -12,7 +12,6 @@ mirrors how ``repl`` already lazy-imports ``cli``).
 """
 from __future__ import annotations
 
-import re
 import sys
 import time
 from dataclasses import dataclass
@@ -216,7 +215,8 @@ def _open_manager(which):
 
 def _slug(title):
     """Turn a tool title into a tmux window label: lowercase, non-alnum → '-'."""
-    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "tool"
+    from hackingtool import toolenv
+    return toolenv.slug(title)
 
 
 def _usage_banner(tool):
@@ -256,7 +256,7 @@ def _run_command(arg, ctx):
 
     first = arg.split()[0]
     if bg and session.enabled():
-        from hackingtool import config, repl
+        from hackingtool import config, repl, toolenv
         tools_by_title, _ = _catalog()
         tool = repl._resolve(first, tools_by_title)
         if tool is None:
@@ -267,7 +267,8 @@ def _run_command(arg, ctx):
         command = arg if arg != first else None  # bare tool name → prepared shell only
         try:
             resolved = session.run(_slug(tool.TITLE), cwd, command=command,
-                                    banner=_usage_banner(tool))
+                                    banner=_usage_banner(tool),
+                                    env=toolenv.overrides(tool))
         except session.SessionError as exc:
             cli.console.print(f"[red]✘ Could not start background pane: {exc}[/red]")
             return CONTINUE
