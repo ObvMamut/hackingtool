@@ -59,8 +59,9 @@ tools:
     kind: install
     tags: [web, sql-injection, exploitation, scanner]
     description: "Fast, sqlmap-compatible SQL injection detection and exploitation tool that handles cases sqlmap misses (WAF/complex flows)."
-    system_pkgs: {which: ghauri, pip: ghauri}
-    install: {pip: ghauri}
+    system_pkgs: {which: ghauri}
+    # Not published on PyPI — install straight from the project repository.
+    install: {pip: "git+https://github.com/r0oth3x49/ghauri.git"}
     run: ["ghauri --help"]
     project_url: "https://github.com/r0oth3x49/ghauri"
     usage:
